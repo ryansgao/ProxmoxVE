@@ -16,14 +16,9 @@ update_os
 setup_deb_based() {
   RELEASE=$(curl -fsSL https://teamspeak.com/en/downloads/#server | grep -oP 'teamspeak3-server_linux_amd64-\K[0-9]+\.[0-9]+\.[0-9]+' | head -1)
 
-  msg_info "Setting up Teamspeak Server"
-  curl -fsSL "https://files.teamspeak-services.com/releases/server/${RELEASE}/teamspeak3-server_linux_amd64-${RELEASE}.tar.gz" -o ~/ts3server.tar.gz
-  mkdir -p /opt/teamspeak-server
-  tar -xf ~/ts3server.tar.gz -C /opt/teamspeak-server --strip-components=1
+  fetch_and_deploy_from_url "https://files.teamspeak-services.com/releases/server/${RELEASE}/teamspeak3-server_linux_amd64-${RELEASE}.tar.gz" "/opt/teamspeak-server"
   touch /opt/teamspeak-server/.tsserver_license_accepted
-  rm -f ~/ts3server.tar.gz
   echo "${RELEASE}" >~/.teamspeak-server
-  msg_ok "Setup Teamspeak Server"
 
   msg_info "Creating service"
   cat <<EOF >/etc/systemd/system/teamspeak-server.service

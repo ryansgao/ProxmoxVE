@@ -40,19 +40,16 @@ update_deb_based() {
 
   RELEASE=$(curl -fsSL https://teamspeak.com/en/downloads/#server | grep -oP 'teamspeak3-server_linux_amd64-\K[0-9]+\.[0-9]+\.[0-9]+' | head -1)
   if [[ "${RELEASE}" != "$(cat ~/.teamspeak-server 2>/dev/null)" ]] || [[ ! -f ~/.teamspeak-server ]]; then
-    ensure_dependencies python3
-
-    msg_info "Downloading Teamspeak Server"
-    curl -fsSL "https://files.teamspeak-services.com/releases/server/${RELEASE}/teamspeak3-server_linux_amd64-${RELEASE}.tar.gz" -o ~/ts3server.tar.gz
-    msg_ok "Downloaded Teamspeak Server"
+    ensure_dependencies file python3
+    CLEAN_INSTALL=1 fetch_and_deploy_from_url "https://files.teamspeak-services.com/releases/server/${RELEASE}/teamspeak3-server_linux_amd64-${RELEASE}.tar.gz" "/opt/teamspeak-server-update"
 
     msg_info "Stopping Service"
     systemctl stop teamspeak-server
     msg_ok "Stopped Service"
 
     msg_info "Updating Teamspeak Server"
-    tar -xf ~/ts3server.tar.gz -C /opt/teamspeak-server --strip-components=1
-    rm -f ~/ts3server.tar.gz
+    cp -r /opt/teamspeak-server-update/. /opt/teamspeak-server/
+    rm -rf /opt/teamspeak-server-update
     echo "${RELEASE}" >~/.teamspeak-server
     msg_ok "Updated Teamspeak Server"
 
